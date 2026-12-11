@@ -1,0 +1,45 @@
+:root {
+    --brand-teal: #0e7c6b;
+    --brand-teal-hover: #0b6356;
+}
+
+body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.bg-teal {
+    background-color: var(--brand-teal) !important;
+}
+
+.link-teal {
+    color: var(--brand-teal);
+}
+
+.link-teal:hover {
+    color: var(--brand-teal-hover);
+    text-decoration: underline !important;
+}
+
+.btn-teal {
+    background-color: var(--brand-teal);
+    border-color: var(--brand-teal);
+    color: #fff;
+}
+
+.btn-teal:hover,
+.btn-teal:focus {
+    background-color: var(--brand-teal-hover);
+    border-color: var(--brand-teal-hover);
+    color: #fff;
+}
+
+.form-control:focus,
+.form-check-input:focus {
+    border-color: var(--brand-teal);
+    box-shadow: 0 0 0 0.25rem rgba(14, 124, 107, 0.2);
+}
+
+.form-check-input:checked {
+    background-color: var(--brand-teal);
+    border-color: var(--brand-teal);
+}
