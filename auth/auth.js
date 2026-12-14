@@ -1,77 +1,63 @@
-// ===== Prototype login (tanpa backend) =====
-const DUMMY_USER = { email: "admin@gmail.ac.id", password: "admin123", name: "Admin" };
-const DASHBOARD_URL = "../dashboard/dashboard.html";
+// SITE_KEY ada di ../config.js
+// Akun dummy untuk prototype. Jangan pakai password asli.
+const ADMIN = { email: "admin@prototype.test", password: "Admin123!" };
 
-const form = document.getElementById("loginForm");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const togglePassword = document.getElementById("togglePassword");
-const submitBtn = document.getElementById("submitBtn");
-const alertBox = document.getElementById("formAlert");
+const $ = (id) => document.getElementById(id);
+let captchaId = null;
 
-// Tampilkan / sembunyikan kata sandi
-togglePassword.addEventListener("click", () => {
-    const show = passwordInput.type === "password";
-    passwordInput.type = show ? "text" : "password";
-    togglePassword.textContent = show ? "Tutup" : "Lihat";
-    togglePassword.setAttribute("aria-label", show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
-});
+window.onCaptchaLoad = () => {
+  captchaId = grecaptcha.render("captcha", {
+    sitekey: SITE_KEY,
+    size: window.innerWidth < 380 ? "compact" : "normal",
+  });
+};
 
-function showAlert(message, type = "error") {
-    alertBox.textContent = message;
-    alertBox.className = `alert alert--${type}`;
-    alertBox.hidden = false;
+// Pengunjung dilempar dari dashboard karena belum login (TC-11).
+if (sessionStorage.getItem(GUARD_FLAG)) {
+  sessionStorage.removeItem(GUARD_FLAG);
+  recordResult("TC-11", "Redirect login");
+  $("message").textContent = "Silakan login dulu untuk membuka dashboard.";
 }
 
-function clearAlert() {
-    alertBox.hidden = true;
-    [emailInput, passwordInput].forEach((el) => el.classList.remove("is-invalid"));
+function reject(text, testId) {
+  $("message").textContent = text;
+  if (testId) recordResult(testId, "Ditolak");
+  if (captchaId !== null) grecaptcha.reset(captchaId);
 }
 
-function validate(email, password) {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        emailInput.classList.add("is-invalid");
-        return "Format email belum benar.";
-    }
-    if (password.length < 6) {
-        passwordInput.classList.add("is-invalid");
-        return "Kata sandi minimal 6 karakter.";
-    }
-    return null;
-}
+$("loginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const token = captchaId === null ? "" : grecaptcha.getResponse(captchaId);
+  const emailOk = email === ADMIN.email;
+  const passOk = password === ADMIN.password;
 
-form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    clearAlert();
+  // TC-01 s/d TC-05 hanya dicatat jika captcha sudah dicentang,
+  // supaya penolakan terbukti berasal dari input, bukan dari captcha.
+  const inputCase = !email && !password ? "TC-01"
+    : !email && passOk ? "TC-02"
+    : emailOk && !password ? "TC-03"
+    : email && !emailOk && passOk ? "TC-04"
+    : emailOk && password && !passOk ? "TC-05"
+    : null;
 
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
+  if (!email || !password) return reject("Email dan password wajib diisi.", token && inputCase);
+  if (!emailOk || !passOk) return reject("Email atau password salah.", token && inputCase);
+  if (captchaId === null) return reject("reCAPTCHA belum termuat. Cek koneksi lalu muat ulang halaman.");
+  if (!token) return reject("Centang reCAPTCHA dulu.", "TC-06");
 
-    // 1. Validasi input
-    const error = validate(email, password);
-    if (error) return showAlert(error);
+  const remember = $("remember").checked;
+  localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+  (remember ? localStorage : sessionStorage).setItem(
+    SESSION_KEY, JSON.stringify({ email, loginAt: new Date().toISOString() })
+  );
 
-    // 2. Cek reCAPTCHA sudah dicentang
-    const captchaToken = typeof grecaptcha !== "undefined" ? grecaptcha.getResponse() : "";
-    if (!captchaToken) return showAlert("Centang kotak reCAPTCHA dulu sebelum masuk.");
-
-    // 3. Cocokkan dengan akun dummy
-    if (email !== DUMMY_USER.email || password !== DUMMY_USER.password) {
-        grecaptcha.reset(); // minta centang ulang setelah gagal
-        passwordInput.classList.add("is-invalid");
-        return showAlert("Email atau kata sandi salah.");
-    }
-
-    // 4. Simpan sesi & masuk dashboard
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Memproses...";
-
-    const storage = document.getElementById("remember").checked ? localStorage : sessionStorage;
-    storage.setItem("admin_session", JSON.stringify({
-        token: "prototype",
-        user: { name: DUMMY_USER.name, email },
-    }));
-
-    showAlert("Berhasil masuk. Mengalihkan ke dashboard...", "success");
-    setTimeout(() => (window.location.href = DASHBOARD_URL), 700);
+  // Baca ulang storage: hasil aktual diambil dari kondisi nyata.
+  const where = localStorage.getItem(SESSION_KEY) ? "localStorage"
+    : sessionStorage.getItem(SESSION_KEY) ? "sessionStorage" : "Tidak tersimpan";
+  recordResult("TC-07", where === "Tidak tersimpan" ? "Gagal" : "Berhasil");
+  recordResult(remember ? "TC-08" : "TC-09", where);
+  location.href = "../dashboard/dashboard.html";
 });

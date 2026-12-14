@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hasil Functional Testing</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="base.css">
+  <style>
+    main { max-width: 900px; margin: 0 auto; padding: 32px 16px; }
+    .wrap { overflow-x: auto; margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; font-size: .9rem; }
+    .Pass { color: var(--pass); font-weight: 600; }
+    .Fail { color: var(--fail); font-weight: 600; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hasil functional testing</h1>
+    <p id="summary"></p>
+    <div class="wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Skenario</th><th>Expected</th><th>Actual</th><th>Status</th><th>Waktu uji</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button id="export">Unduh CSV</button>
+      <button id="reset" class="secondary">Hapus hasil dan session</button>
+      <a href="auth/auth.html">Ke halaman login</a>
+    </div>
+  </main>
+  <script src="shared.js"></script>
+  <script src="test-results.js"></script>
+</body>
+</html>

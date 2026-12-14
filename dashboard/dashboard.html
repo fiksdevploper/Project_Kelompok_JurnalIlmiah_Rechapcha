@@ -1,133 +1,30 @@
 <!DOCTYPE html>
-<html lang="id" data-bs-theme="auto">
-
+<html lang="id">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dashboard — Panel Admin</title>
-    <!-- Bootstrap 5.3 CSS & Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Google Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet" />
-    <link rel="stylesheet" href="dashboard.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Admin</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../base.css">
+  <link rel="stylesheet" href="dashboard.css">
 </head>
-
-<body class="bg-body-tertiary">
-
-    <div class="d-flex min-vh-100">
-        <!-- Sidebar -->
-        <aside class="sidebar d-flex flex-column justify-content-between p-3 flex-shrink-0" id="sidebar">
-            <div>
-                <div class="d-flex align-items-center gap-2 px-2 mb-4">
-                    <span class="badge bg-teal text-white fs-6 fw-bold rounded-3 px-2 py-2">A</span>
-                    <span class="fw-semibold text-white fs-6">Panel Admin</span>
-                </div>
-
-                <nav class="nav nav-pills flex-column gap-1">
-                    <a href="#" class="nav-link active">
-                        <i class="bi bi-grid-1x2 me-2"></i>Ringkasan
-                    </a>
-                    <a href="#" class="nav-link">
-                        <i class="bi bi-people me-2"></i>Pengguna
-                    </a>
-                    <a href="#" class="nav-link">
-                        <i class="bi bi-database me-2"></i>Data
-                    </a>
-                    <a href="#" class="nav-link">
-                        <i class="bi bi-file-earmark-text me-2"></i>Laporan
-                    </a>
-                    <a href="#" class="nav-link">
-                        <i class="bi bi-gear me-2"></i>Pengaturan
-                    </a>
-                </nav>
-            </div>
-
-            <button type="button" class="btn btn-outline-light btn-sm text-start py-2 px-3 mt-4" id="logoutBtn">
-                <i class="bi bi-box-arrow-right me-2"></i>Keluar
-            </button>
-        </aside>
-
-        <!-- Overlay Mobile -->
-        <div class="sidebar-overlay" id="overlay"></div>
-
-        <!-- Konten Utama -->
-        <div class="flex-grow-1 min-w-0 p-3 p-md-4 d-flex flex-column gap-4">
-            <!-- Topbar -->
-            <header class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-outline-secondary d-md-none" id="menuBtn" aria-label="Buka menu">
-                    <i class="bi bi-list fs-5"></i>
-                </button>
-
-                <div>
-                    <h1 class="h4 fw-bold mb-0">Ringkasan</h1>
-                    <p class="text-body-secondary small mb-0" id="todayDate"></p>
-                </div>
-
-                <div class="ms-auto d-flex align-items-center gap-2">
-                    <span class="user-avatar rounded-circle d-inline-flex align-items-center justify-content-center fw-semibold text-white"
-                        id="userAvatar">A</span>
-                    <span class="fw-semibold small d-none d-sm-inline" id="userName">Admin</span>
-                </div>
-            </header>
-
-            <!-- Strip Statistik Terbagi -->
-            <section class="card border-0 shadow-sm rounded-3" aria-label="Statistik">
-                <div class="row g-0 stats-strip">
-                    <div class="col-6 col-lg-3 p-3 p-lg-4 stat-item">
-                        <p class="text-body-secondary small mb-1">Total pengguna</p>
-                        <p class="fs-3 fw-bold mb-1 tabular-nums">1.248</p>
-                        <p class="text-body-secondary small mb-0">+32 minggu ini</p>
-                    </div>
-                    <div class="col-6 col-lg-3 p-3 p-lg-4 stat-item">
-                        <p class="text-body-secondary small mb-1">Pengguna aktif</p>
-                        <p class="fs-3 fw-bold mb-1 tabular-nums">864</p>
-                        <p class="text-body-secondary small mb-0">69% dari total</p>
-                    </div>
-                    <div class="col-6 col-lg-3 p-3 p-lg-4 stat-item">
-                        <p class="text-body-secondary small mb-1">Permintaan baru</p>
-                        <p class="fs-3 fw-bold mb-1 tabular-nums">27</p>
-                        <p class="text-body-secondary small mb-0">9 menunggu persetujuan</p>
-                    </div>
-                    <div class="col-6 col-lg-3 p-3 p-lg-4 stat-item">
-                        <p class="text-body-secondary small mb-1">Laporan bulan ini</p>
-                        <p class="fs-3 fw-bold mb-1 tabular-nums">14</p>
-                        <p class="text-body-secondary small mb-0">3 belum ditinjau</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Panel Tabel Aktivitas -->
-            <section class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                <div class="card-header bg-transparent border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <h2 class="h6 fw-bold mb-0">Aktivitas terbaru</h2>
-                    <input type="search" id="searchInput" class="form-control form-control-sm search-input"
-                        placeholder="Cari nama atau aksi" />
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
-                            <tr class="small text-body-secondary">
-                                <th class="px-4 py-3 fw-semibold">Nama</th>
-                                <th class="px-4 py-3 fw-semibold">Aksi</th>
-                                <th class="px-4 py-3 fw-semibold">Waktu</th>
-                                <th class="px-4 py-3 fw-semibold">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="activityBody"></tbody>
-                    </table>
-                </div>
-
-                <p class="text-body-secondary text-center py-4 mb-0 small" id="emptyState" hidden>
-                    Tidak ada aktivitas yang cocok dengan pencarian.
-                </p>
-            </section>
-        </div>
-    </div>
-
-    <script src="dashboard.js"></script>
+<body>
+  <div id="app" hidden>
+    <header>
+      <strong>Dashboard admin</strong>
+      <button id="logout" class="secondary">Keluar</button>
+    </header>
+    <main>
+      <h1>Selamat datang</h1>
+      <dl>
+        <dt>Email</dt><dd id="userEmail"></dd>
+        <dt>Waktu login</dt><dd id="loginAt"></dd>
+        <dt>Penyimpanan session</dt><dd id="storageType"></dd>
+      </dl>
+      <p><a href="../test-results.html">Lihat hasil pengujian</a></p>
+    </main>
+  </div>
+  <script src="../shared.js"></script>
+  <script src="dashboard.js"></script>
 </body>
 </html>

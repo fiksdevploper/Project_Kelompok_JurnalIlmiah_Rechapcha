@@ -1,124 +1,27 @@
-# Google reCAPTCHA v2 – Admin Login
+# Prototype Login Admin dengan reCAPTCHA
 
-Implementasi **Google reCAPTCHA v2 Checkbox** sebagai lapisan perlindungan tambahan pada halaman login administrator.
+## Menjalankan
+Jalankan lewat server lokal (reCAPTCHA tidak jalan lewat file://):
 
-## 1. Overview
+Isi site key reCAPTCHA v2 Checkbox di config.js, lalu buka auth/auth.html dengan extension Live Server di VS Code.
 
-Proyek ini menggunakan Google reCAPTCHA v2 dengan tipe **I'm not a robot Checkbox** untuk membantu mengurangi aktivitas otomatis (bot) pada halaman login admin.
+Akun dummy: admin@prototype.test / Admin123!
 
-Pengguna harus menyelesaikan verifikasi CAPTCHA sebelum permintaan login diproses oleh backend.
+## Urutan pengujian
+Mulai dari test-results.html, klik "Hapus hasil dan session".
 
-## 2. Technology
+1. TC-11: buka dashboard/dashboard.html langsung.
+2. TC-01 s/d TC-05: centang reCAPTCHA, isi sesuai skenario, klik Masuk.
+3. TC-06: kredensial benar, reCAPTCHA tidak dicentang.
+4. TC-08, TC-07, TC-12: login benar dengan "Ingat saya".
+5. TC-10: klik Keluar.
+6. TC-09: login benar tanpa "Ingat saya", lalu Keluar.
+7. Buka test-results.html, unduh CSV.
 
-- Google reCAPTCHA v2
-- Frontend Integration
-- Backend Token Verification
-- Environment Variables (`.env`)
+Hasil tersimpan per browser. Pakai satu browser untuk satu sesi pengujian.
 
-## 3. Configuration
-
-### Registered Site
-
-| Configuration | Value |
-|---|---|
-| Label | Prototype Login Admin |
-| reCAPTCHA Type | Challenge (v2) |
-| Challenge Type | I'm not a robot Checkbox |
-| Development Domain | `localhost` |
-| Development IP | `127.0.0.1` |
-
-### API Credentials
-
-Google reCAPTCHA menyediakan dua credentials:
-
-| Credential | Usage | Visibility |
-|---|---|---|
-| Site Key | Integrasi pada frontend | Public |
-| Secret Key | Verifikasi token pada backend | Private |
-
-**Penting:** Jangan pernah membagikan atau mengunggah Secret Key ke repository GitHub.
-
-## 4. Environment Setup
-
-Buat file `.env` pada root project:
-
-```env
-RECAPTCHA_SITE_KEY=your_site_key
-RECAPTCHA_SECRET_KEY=your_secret_key
-```
-
-Ganti nilai tersebut menggunakan credentials dari Google reCAPTCHA.
-
-Untuk anggota kelompok, mintalah credentials melalui jalur komunikasi yang aman. Jangan memasukkan Secret Key ke dalam README atau repository.
-
-## 5. Git Configuration
-
-Pastikan file `.env` masuk ke `.gitignore`:
-
-```gitignore
-.env
-.env.*
-!.env.example
-```
-
-Sediakan `.env.example` sebagai template konfigurasi:
-
-```env
-RECAPTCHA_SITE_KEY=
-RECAPTCHA_SECRET_KEY=
-```
-
-## 6. Verification Flow
-
-Proses verifikasi CAPTCHA berjalan dengan alur berikut:
-
-1. Pengguna membuka halaman login admin.
-2. Frontend menampilkan reCAPTCHA Checkbox.
-3. Pengguna menyelesaikan verifikasi CAPTCHA.
-4. Frontend memperoleh CAPTCHA response token.
-5. Token dikirim bersama permintaan login ke backend.
-6. Backend mengirim token dan Secret Key ke Google untuk diverifikasi.
-7. Jika valid, backend melanjutkan proses autentikasi.
-8. Jika tidak valid, permintaan login ditolak.
-
-**Catatan:** Verifikasi token wajib dilakukan di backend, bukan hanya melalui frontend.
-
-## 7. Domain Deployment
-
-Domain yang didaftarkan saat development:
-
-- `localhost`
-- `127.0.0.1`
-
-Ketika aplikasi di-deploy ke server atau hosting, tambahkan hostname production ke konfigurasi domain Google reCAPTCHA.
-
-Contoh:
-
-```text
-example.com
-```
-
-## 8. Google reCAPTCHA Dashboard
-
-Pengelolaan site dan credentials dapat dilakukan melalui:
-
-[Google reCAPTCHA Admin Console](https://www.google.com/recaptcha/admin/)
-
-Dokumentasi resmi:
-
-[Google reCAPTCHA Documentation](https://developers.google.com/recaptcha/docs/display)
-
-## 9. Security Notes
-
-- Jangan commit file `.env`.
-- Jangan expose Secret Key pada frontend.
-- Jangan menyimpan credentials di source code.
-- Backend harus memverifikasi token ke Google.
-- Tangani token yang invalid, expired, atau gagal diverifikasi.
-- Gunakan HTTPS ketika aplikasi sudah memasuki tahap production.
-
----
-
-**Project:** Prototype Login Admin  
-**Integration:** Google reCAPTCHA v2 Checkbox  
-**Purpose:** Additional protection against automated login attempts.
+## Keterbatasan (tulis di jurnal)
+- Token reCAPTCHA tidak diverifikasi di server (siteverify), jadi yang diuji hanya alur di sisi klien.
+- Kredensial ada di JavaScript dan guard dashboard bisa dilewati lewat DevTools. Bukan untuk produksi.
+- Secret key reCAPTCHA tidak boleh ditaruh di frontend. File .env tidak dibaca browser tanpa build tool.
+- Ganti test key Google di config.js dengan site key sendiri sebelum pengambilan data.
